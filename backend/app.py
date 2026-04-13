@@ -3,12 +3,13 @@ C-ROSP L0 风险诊断 - 后端 v2
 Flask + 飞书多维表格 + 裂变追踪
 启动: python app.py
 """
-import json, time, hashlib, requests
+import json, time, hashlib, requests, os
 from datetime import datetime
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 
-app = Flask(__name__, static_folder="../frontend")
+STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "frontend")
+app = Flask(__name__, static_folder=STATIC_DIR)
 CORS(app)
 
 # ── 飞书配置 ──
@@ -210,6 +211,10 @@ def save_to_feishu(answers, discoveries, contact=None, diagnosis_id=None, invite
 @app.route("/")
 def index():
     return send_from_directory(app.static_folder, "index.html")
+
+@app.route("/health")
+def health():
+    return jsonify({"status": "ok"})
 
 @app.route("/api/diagnose", methods=["POST"])
 def diagnose():
