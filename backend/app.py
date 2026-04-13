@@ -8,7 +8,12 @@ from datetime import datetime
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 
-STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "frontend")
+# 静态文件路径 - 兼容 Railway / Docker 等环境
+_BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+STATIC_DIR = os.path.join(_BASE_DIR, "..", "frontend")
+if not os.path.isdir(STATIC_DIR):
+    # fallback: 试试同级 frontend 目录
+    STATIC_DIR = os.path.join(_BASE_DIR, "frontend")
 app = Flask(__name__, static_folder=STATIC_DIR)
 CORS(app)
 
@@ -214,7 +219,7 @@ def index():
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "ok"})
+    return jsonify({"status": "ok", "static_dir": STATIC_DIR, "static_exists": os.path.isdir(STATIC_DIR), "index_exists": os.path.exists(os.path.join(STATIC_DIR, "index.html"))})
 
 @app.route("/api/diagnose", methods=["POST"])
 def diagnose():
