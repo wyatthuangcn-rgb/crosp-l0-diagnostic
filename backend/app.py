@@ -215,7 +215,10 @@ def save_to_feishu(answers, discoveries, contact=None, diagnosis_id=None, invite
 # ── API ──
 @app.route("/")
 def index():
-    return send_from_directory(app.static_folder, "index.html")
+    try:
+        return send_from_directory(app.static_folder, "index.html")
+    except Exception as e:
+        return jsonify({"error": str(e), "static_folder": app.static_folder, "cwd": os.getcwd()}), 500
 
 @app.route("/health")
 def health():
