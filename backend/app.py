@@ -3,7 +3,7 @@ C-ROSP L0 风险诊断 - 后端 v2
 Flask + 飞书多维表格 + 裂变追踪
 启动: python app.py
 """
-import json, time, hashlib, requests, os
+import json, time, hashlib, requests, os, re
 from datetime import datetime
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
@@ -22,8 +22,90 @@ def method_not_allowed(e):
     return jsonify({"error": "method_not_allowed", "path": request.path, "method": request.method}), 405
 
 # ── 微信小程序配置 ──
-WX_APPID = os.environ.get("WX_APPID", "wx_your_appid_here")
-WX_SECRET = os.environ.get("WX_SECRET", "wx_your_secret_here")
+WX_APPID = os.environ.get("WX_APPID", "wx1e6649493ccca819")
+WX_SECRET = os.environ.get("WX_SECRET", "1d3dfd73649d55487e2f67debb897154")
+
+# ── 微信公众号配置（同appid/secret，用于文章发布）──
+WX_MP_APPID = os.environ.get("WX_MP_APPID", "wx1e6649493ccca819")
+WX_MP_SECRET = os.environ.get("WX_MP_SECRET", "1d3dfd73649d55487e2f67debb897154")
+
+_wx_token_cache = {"token": None, "expires": 0}
+
+def get_wx_access_token():
+    """获取微信公众号 access_token"""
+    if _wx_token_cache["token"] and time.time() < _wx_token_cache["expires"]:
+        return _wx_token_cache["token"]
+    resp = requests.get(
+        "https://api.weixin.qq.com/cgi-bin/token",
+        params={"grant_type": "client_credential", "appid": WX_MP_APPID, "secret": WX_MP_SECRET}
+    )
+    data = resp.json()
+    if "access_token" in data:
+        _wx_token_cache["token"] = data["access_token"]
+        _wx_token_cache["expires"] = time.time() + data.get("expires_in", 7200) - 300
+        return _wx_token_cache["token"]
+    else:
+        raise Exception(f"获取access_token失败: {data}")
+
+def wx_create_draft(title, author, content_html, digest="", thumb_media_id="", show_cover=0):
+    """创建微信草稿"""
+    token = get_wx_access_token()
+    article = {
+        "title": title,
+        "author": author or "见微风险",
+        "content": content_html,
+        "content_source_url": "",
+        "digest": digest,
+        "need_open_comment": 0,
+        "only_fans_can_comment": 0
+    }
+    if thumb_media_id:
+        article["thumb_media_id"] = thumb_media_id
+        article["show_cover_pic"] = show_cover
+    resp = requests.post(
+        f"https://api.weixin.qq.com/cgi-bin/draft/add?access_token={token}",
+        json={"articles": [article]}
+    )
+    return resp.json()
+
+def wx_publish(media_id):
+    """从草稿发布"""
+    token = get_wx_access_token()
+    resp = requests.post(
+        f"https://api.weixin.qq.com/cgi-bin/freepublish/submit?access_token={token}",
+        json={"media_id": media_id}
+    )
+    return resp.json()
+
+def md_to_wechat_html(md_content):
+    """简易 Markdown → 微信HTML"""
+    html = md_content
+    # 标题
+    html = re.sub(r'^### (.+)$', r'<h3 style="font-size:18px;font-weight:bold;margin:24px 0 12px;color:#333">\1</h3>', html, flags=re.MULTILINE)
+    html = re.sub(r'^## (.+)$', r'<h2 style="font-size:20px;font-weight:bold;margin:28px 0 14px;color:#1a1a2e">\1</h2>', html, flags=re.MULTILINE)
+    html = re.sub(r'^# (.+)$', r'<h1 style="font-size:24px;font-weight:bold;margin:32px 0 16px;color:#1a1a2e">\1</h1>', html, flags=re.MULTILINE)
+    # 粗体/斜体
+    html = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', html)
+    html = re.sub(r'\*(.+?)\*', r'<em>\1</em>', html)
+    # 引用
+    html = re.sub(r'^> (.+)$', r'<blockquote style="border-left:3px solid #3b82f6;padding:8px 16px;margin:16px 0;color:#555;background:#f8f9fa">\1</blockquote>', html, flags=re.MULTILINE)
+    # 分割线
+    html = re.sub(r'^---$', '<hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0">', html, flags=re.MULTILINE)
+    # 列表
+    html = re.sub(r'^- (.+)$', r'<li style="margin:6px 0;color:#333">\1</li>', html, flags=re.MULTILINE)
+    # 段落（非标签行包p）
+    lines = html.split('\n')
+    result = []
+    for line in lines:
+        stripped = line.strip()
+        if stripped and not stripped.startswith('<'):
+            result.append(f'<p style="font-size:15px;line-height:1.8;color:#333;margin:12px 0">{stripped}</p>')
+        else:
+            result.append(line)
+    # 包裹样式
+    body = '\n'.join(result)
+    wrapper = '<section style="max-width:677px;margin:0 auto;font-family:-apple-system,PingFang SC,Microsoft YaHei,sans-serif;padding:20px">'
+    return wrapper + body + '</section>'
 
 # ── 飞书配置 ──
 FEISHU_APP_ID = os.environ.get("FEISHU_APP_ID", "cli_a9513e877d789bd7")
@@ -326,6 +408,72 @@ def diagnose():
         "stats": stats,
         "team_members": [m["answers"] for m in team_members]
     })
+
+# ── 微信公众号发布 API ──
+
+@app.route("/api/wx/token", methods=["GET"])
+def wx_token_check():
+    """测试access_token是否可用"""
+    try:
+        token = get_wx_access_token()
+        return jsonify({"success": True, "token_prefix": token[:10] + "..."})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+@app.route("/api/wx/publish", methods=["POST"])
+def wx_publish_article():
+    """
+    发布文章到公众号
+    请求体: {"title": "...", "author": "...", "content_md": "markdown内容", "digest": "摘要"}
+    流程: Markdown → HTML → 创建草稿 → 发布
+    """
+    data = request.json or {}
+    title = data.get("title", "").strip()
+    content_md = data.get("content_md", "").strip()
+    author = data.get("author", "见微风险")
+    digest = data.get("digest", "")[:120]
+
+    if not title or not content_md:
+        return jsonify({"success": False, "error": "title和content_md必填"}), 400
+
+    try:
+        content_html = md_to_wechat_html(content_md)
+        draft_result = wx_create_draft(title, author, content_html, digest)
+        if "media_id" in draft_result:
+            media_id = draft_result["media_id"]
+            # 直接发布
+            pub_result = wx_publish(media_id)
+            return jsonify({
+                "success": True,
+                "media_id": media_id,
+                "publish_result": pub_result
+            })
+        else:
+            return jsonify({"success": False, "error": "创建草稿失败", "detail": draft_result}), 500
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+@app.route("/api/wx/draft", methods=["POST"])
+def wx_create_draft_only():
+    """
+    仅创建草稿（不发布），供审核
+    请求体: {"title": "...", "author": "...", "content_md": "markdown内容", "digest": "摘要"}
+    """
+    data = request.json or {}
+    title = data.get("title", "").strip()
+    content_md = data.get("content_md", "").strip()
+    author = data.get("author", "见微风险")
+    digest = data.get("digest", "")[:120]
+
+    if not title or not content_md:
+        return jsonify({"success": False, "error": "title和content_md必填"}), 400
+
+    try:
+        content_html = md_to_wechat_html(content_md)
+        result = wx_create_draft(title, author, content_html, digest)
+        return jsonify({"success": "media_id" in result, "result": result})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
