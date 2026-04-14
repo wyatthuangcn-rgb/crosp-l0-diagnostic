@@ -239,6 +239,11 @@ def index():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+@app.route("/assets/<path:filename>")
+def serve_assets(filename):
+    assets_dir = os.path.join(_BASE_DIR, "..", "assets")
+    return send_from_directory(assets_dir, filename)
+
 @app.route("/health")
 def health():
     base = os.path.dirname(os.path.abspath(__file__))

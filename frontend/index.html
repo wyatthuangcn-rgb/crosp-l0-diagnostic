@@ -259,13 +259,15 @@ function showResult(){
   h+='<div class="wgt">🔒 获取完整报告</div>';
   h+='<div class="wgd">完整报告包含行业对标排名、<br>针对性改进建议、以及风险缺口量化分析</div>';
   h+='<div style="margin-bottom:24px">';
-  h+='<div style="font-size:14px;color:#f1f5f9;font-weight:600;margin-bottom:4px">❶ 关注公众号，报告自动发送</div>';
+  h+='<div style="font-size:14px;color:#f1f5f9;font-weight:600;margin-bottom:4px">❶ 扫码关注公众号，报告自动发送</div>';
   h+='<div style="font-size:12px;color:#64748b;margin-bottom:14px">最快最方便的方式</div>';
-  h+='<div style="background:#fff;border-radius:12px;padding:20px;text-align:center">';
-  h+='<div style="font-size:13px;color:#333;font-weight:600;margin-bottom:8px">微信搜索公众号</div>';
-  h+='<div style="font-size:20px;color:#1a1a2e;font-weight:800;letter-spacing:1px;margin-bottom:8px">见微风险</div>';
-  h+='<div style="font-size:12px;color:#999;margin-bottom:14px">点击搜索 → 关注 → 报告自动推送</div>';
-  h+='<a href="#" style="display:inline-block;padding:10px 24px;background:#07c160;color:#fff;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none" onclick="event.preventDefault();alert(\'请在微信中搜索公众号：见微风险\')">去关注</a>';
+  h+='<div style="background:#fff;border-radius:12px;padding:24px;text-align:center">';
+  h+='<div style="font-size:13px;color:#333;font-weight:600;margin-bottom:12px">微信扫码关注</div>';
+  h+='<div id="qrcode" style="width:180px;height:180px;margin:0 auto 12px;background:#f5f5f5;border-radius:8px;display:flex;align-items:center;justify-content:center;border:1px solid #eee">';
+  h+='<img src="/assets/qrcode.jpg" alt="关注见微风险" style="width:180px;height:180px;border-radius:8px" onerror="this.style.display=\'none\';this.parentNode.innerHTML=\'<span style=\\\'color:#999;font-size:13px\\\'>二维码加载中</span>\'">';
+  h+='</div>';
+  h+='<div style="font-size:20px;color:#1a1a2e;font-weight:800;letter-spacing:1px;margin-bottom:6px">见微风险</div>';
+  h+='<div style="font-size:12px;color:#999">长按识别 → 关注 → 报告自动推送</div>';
   h+='</div></div>';
 
   h+='<div style="display:flex;align-items:center;margin-bottom:20px">';
