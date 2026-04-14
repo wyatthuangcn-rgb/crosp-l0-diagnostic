@@ -46,7 +46,7 @@ def gen_diagnosis_id():
     ts = str(int(time.time() * 1000))
     return hashlib.md5(ts.encode()).hexdigest()[:10].upper()
 
-# ── 发现匹配引擎 ──
+# ── 发现匹配引擎（对齐小程序选项值）──
 DISCOVERIES = [
     {
         "name": "静态策略陷阱",
@@ -58,7 +58,7 @@ DISCOVERIES = [
     },
     {
         "name": "隐性集中度炸弹",
-        "triggers": lambda a: a["q9"] in ["50-70%", "70%以上"] or a["q10"] == "不可能",
+        "triggers": lambda a: a["q9"] in ["50-70%", "70%以上"] or a["q10"] in ["很难找到", "不可能"],
         "template": "{dep_desc}这意味着一次{risk_desc}就可能让你的业务量大幅缩水。你依赖的不是合作关系，是运气。",
         "params": lambda a: {
             "dep_desc": "你的前几大客户集中度很高。" if a["q9"] in ["50-70%", "70%以上"] else "你非常依赖现有的供应商/物流商关系。",
@@ -154,7 +154,7 @@ _team_store = {}  # team_id -> [{"answers": {...}, "diag_id": "..."}]
 def get_industry_stats(answers):
     """返回行业对标数据（前期用估算，后期用真实数据）"""
     _stats["total"] += 1
-    # 基于答案的简单对标
+    # 基于答案的简单对标（对齐小程序选项值）
     risk_score = 0
     if answers.get("q3") in ["基本现货", "现货为主偶尔对冲"]: risk_score += 2
     if answers.get("q5") in ["有且不小", "经常"]: risk_score += 2
@@ -163,6 +163,7 @@ def get_industry_stats(answers):
     if answers.get("q9") in ["50-70%", "70%以上"]: risk_score += 2
     if answers.get("q11") in ["一年以前", "没怎么调过"]: risk_score += 2
     if answers.get("q12") == "说不清": risk_score += 1
+    if answers.get("q10") in ["很难找到", "不可能"]: risk_score += 1
 
     if risk_score <= 3: rank = "前 20%"
     elif risk_score <= 6: rank = "前 40%"
