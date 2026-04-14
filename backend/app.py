@@ -230,7 +230,19 @@ def index():
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "ok", "static_dir": STATIC_DIR, "static_exists": os.path.isdir(STATIC_DIR), "index_exists": os.path.exists(os.path.join(STATIC_DIR, "index.html"))})
+    base = os.path.dirname(os.path.abspath(__file__))
+    root = os.path.join(base, "..")
+    return jsonify({
+        "status": "ok",
+        "cwd": os.getcwd(),
+        "base_dir": base,
+        "root_dir": root,
+        "root_files": os.listdir(root) if os.path.isdir(root) else [],
+        "static_dir": STATIC_DIR,
+        "static_exists": os.path.isdir(STATIC_DIR),
+        "index_exists": os.path.exists(os.path.join(STATIC_DIR, "index.html")),
+        "frontend_ls": os.listdir(STATIC_DIR) if os.path.isdir(STATIC_DIR) else [],
+    })
 
 # ── 微信小程序登录 ──
 @app.route("/api/wx-login", methods=["POST"])
