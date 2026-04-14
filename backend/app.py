@@ -220,13 +220,19 @@ def save_to_feishu(answers, discoveries, contact=None, diagnosis_id=None, invite
 @app.route("/")
 def index():
     try:
+        # 优先用文件系统
         index_path = os.path.join(app.static_folder, "index.html")
         if os.path.exists(index_path):
             with open(index_path, "r", encoding="utf-8") as f:
                 return f.read(), 200, {"Content-Type": "text/html; charset=utf-8"}
-        return jsonify({"error": "index.html not found", "static_folder": app.static_folder, "files": os.listdir(app.static_folder) if os.path.isdir(app.static_folder) else []}), 500
+        # fallback: 嵌入式 HTML（Railway 等环境 frontend 目录可能不存在）
+        try:
+            from embedded_frontend import INDEX_HTML
+            return INDEX_HTML, 200, {"Content-Type": "text/html; charset=utf-8"}
+        except ImportError:
+            return jsonify({"error": "no frontend available", "static_folder": app.static_folder}), 500
     except Exception as e:
-        return jsonify({"error": str(e), "static_folder": app.static_folder, "cwd": os.getcwd()}), 500
+        return jsonify({"error": str(e)}), 500
 
 @app.route("/health")
 def health():
