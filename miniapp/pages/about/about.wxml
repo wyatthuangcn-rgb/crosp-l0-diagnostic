@@ -1,0 +1,23 @@
+<view class="container">
+  <view class="card">
+    <text class="title">见微 · FineSight</text>
+    <view class="divider"></view>
+    <text class="para">
+      我们相信，真正的风险不是市场波动，而是你低估的那些东西。
+    </text>
+    <text class="para">
+      见微风险为大宗商品从业者提供系统化的风险诊断工具。通过 13 个关键问题，帮你发现业务链条里被忽略的风险信号。
+    </text>
+    <text class="para">
+      C-ROSP 是我们的核心产品 — 大宗风险运营系统，覆盖交易员、财务、物流、合规、风控全流程。
+    </text>
+  </view>
+
+  <view class="card">
+    <text class="section-title">联系我们</text>
+    <text class="para">微信：见微风险助手</text>
+    <text class="para">公众号：见微风险</text>
+  </view>
+
+  <button class="btn-secondary" bindtap="goBack">返回</button>
+</view>

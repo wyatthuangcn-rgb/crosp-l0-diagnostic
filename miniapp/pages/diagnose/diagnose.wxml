@@ -1,0 +1,42 @@
+<view class="container">
+  <!-- 进度条 -->
+  <view class="progress-bar">
+    <view class="progress-fill" style="width: {{progress}}%"></view>
+  </view>
+
+  <!-- 组标题 -->
+  <view class="group-header">
+    <text class="group-step">{{currentGroup + 1}}/{{totalGroups}}</text>
+    <text class="group-title">{{group.title}}</text>
+    <text class="group-desc">{{group.desc}}</text>
+  </view>
+
+  <!-- 题目列表 -->
+  <view class="questions">
+    <view class="question-item" wx:for="{{group.questions}}" wx:key="key">
+      <text class="question-text">{{item.text}}</text>
+      <view class="options">
+        <view
+          class="option {{answers[item.key] === opt ? 'selected' : ''}}"
+          wx:for="{{item.options}}"
+          wx:for-item="opt"
+          wx:for-index="idx"
+          wx:key="*this"
+          data-key="{{item.key}}"
+          data-value="{{opt}}"
+          bindtap="selectOption"
+        >
+          <text>{{opt}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 导航按钮 -->
+  <view class="nav-buttons">
+    <button class="btn-secondary" wx:if="{{currentGroup > 0}}" bindtap="prevGroup">上一组</button>
+    <button class="btn-primary" bindtap="nextGroup" disabled="{{submitting}}">
+      {{submitting ? '分析中...' : (currentGroup === totalGroups - 1 ? '查看结果' : '下一组')}}
+    </button>
+  </view>
+</view>

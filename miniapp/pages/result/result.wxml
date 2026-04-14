@@ -1,0 +1,27 @@
+<view class="container">
+  <!-- 风险评分卡 -->
+  <view class="card score-card">
+    <text class="score-label">你的风险图谱</text>
+    <view class="score-circle" style="border-color: {{riskColor}}">
+      <text class="score-rank" style="color: {{riskColor}}">{{stats.your_rank}}</text>
+    </view>
+    <text class="score-desc" style="color: {{riskColor}}">{{riskLabel}}</text>
+    <text class="score-sub">{{stats.total_tested}} 位测试者中的排名</text>
+  </view>
+
+  <!-- 发现 -->
+  <view class="discoveries">
+    <text class="section-title">发现的风险信号</text>
+    <view class="card discovery-card" wx:for="{{discoveries}}" wx:key="name">
+      <text class="discovery-name">{{item.name}}</text>
+      <text class="discovery-full">{{item.full}}</text>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="actions">
+    <button class="btn-primary" bindtap="goToShare">生成风险海报</button>
+    <button class="btn-secondary" bindtap="copyWechat">查看完整分析 → 加微信</button>
+    <button class="btn-secondary" open-type="share">邀请同行来测</button>
+  </view>
+</view>

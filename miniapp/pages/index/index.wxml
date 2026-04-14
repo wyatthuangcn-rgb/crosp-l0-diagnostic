@@ -1,0 +1,26 @@
+<view class="container">
+  <!-- 品牌头 -->
+  <view class="brand-header">
+    <text class="brand-cn">见微风险</text>
+    <text class="brand-en">F I N E S I G H T</text>
+  </view>
+
+  <!-- 主卡片 -->
+  <view class="card hero-card">
+    <text class="hero-title">你的业务暴露了</text>
+    <text class="hero-title">多少风险？</text>
+    <view class="hero-divider"></view>
+    <text class="hero-sub">3 分钟，看清你低估的风险信号</text>
+    <button class="btn-primary" bindtap="startDiagnose">开始诊断</button>
+  </view>
+
+  <!-- 社会证明 -->
+  <view class="social-proof">
+    <text>已有 {{totalTested || 312}} 人完成测试</text>
+  </view>
+
+  <!-- 关于入口 -->
+  <view class="about-link" bindtap="goAbout">
+    <text>见微是什么？ →</text>
+  </view>
+</view>

@@ -17,11 +17,15 @@ if not os.path.isdir(STATIC_DIR):
 app = Flask(__name__, static_folder=STATIC_DIR)
 CORS(app)
 
+# ── 微信小程序配置 ──
+WX_APPID = os.environ.get("WX_APPID", "wx_your_appid_here")
+WX_SECRET = os.environ.get("WX_SECRET", "wx_your_secret_here")
+
 # ── 飞书配置 ──
-FEISHU_APP_ID = "cli_a9513e877d789bd7"
-FEISHU_APP_SECRET = "rQMdZrBvQ8H8ofq86B9bIdMvWPCtpxfX"
-FEISHU_APP_TOKEN = "Z4XTbm5cTa6rhTsUtrMcYrWinrf"
-FEISHU_TABLE_ID = "tbl22VL6DZb8dkVW"
+FEISHU_APP_ID = os.environ.get("FEISHU_APP_ID", "cli_a9513e877d789bd7")
+FEISHU_APP_SECRET = os.environ.get("FEISHU_APP_SECRET", "6Bv5LP3XVDlAg1puXgOC8HkzC0n8hC6E")
+FEISHU_APP_TOKEN = os.environ.get("FEISHU_APP_TOKEN", "Z4XTbm5cTa6rhTsUtrMcYrWinrf")
+FEISHU_TABLE_ID = os.environ.get("FEISHU_TABLE_ID", "tbl22VL6DZb8dkVW")
 
 _token_cache = {"token": None, "expires": 0}
 
@@ -216,13 +220,48 @@ def save_to_feishu(answers, discoveries, contact=None, diagnosis_id=None, invite
 @app.route("/")
 def index():
     try:
-        return send_from_directory(app.static_folder, "index.html")
+        index_path = os.path.join(app.static_folder, "index.html")
+        if os.path.exists(index_path):
+            with open(index_path, "r", encoding="utf-8") as f:
+                return f.read(), 200, {"Content-Type": "text/html; charset=utf-8"}
+        return jsonify({"error": "index.html not found", "static_folder": app.static_folder, "files": os.listdir(app.static_folder) if os.path.isdir(app.static_folder) else []}), 500
     except Exception as e:
         return jsonify({"error": str(e), "static_folder": app.static_folder, "cwd": os.getcwd()}), 500
 
 @app.route("/health")
 def health():
     return jsonify({"status": "ok", "static_dir": STATIC_DIR, "static_exists": os.path.isdir(STATIC_DIR), "index_exists": os.path.exists(os.path.join(STATIC_DIR, "index.html"))})
+
+# ── 微信小程序登录 ──
+@app.route("/api/wx-login", methods=["POST"])
+def wx_login():
+    code = request.json.get("code", "")
+    if not code:
+        return jsonify({"error": "missing code"}), 400
+
+    resp = requests.get(
+        "https://api.weixin.qq.com/sns/jscode2session",
+        params={
+            "appid": WX_APPID,
+            "secret": WX_SECRET,
+            "js_code": code,
+            "grant_type": "authorization_code"
+        }
+    )
+    data = resp.json()
+
+    if "openid" in data:
+        return jsonify({"openid": data["openid"]})
+    else:
+        print(f"微信登录失败: {data}")
+        return jsonify({"error": "wx_login_failed", "detail": data}), 500
+
+# ── 行业统计 ──
+@app.route("/api/stats")
+def stats():
+    return jsonify({
+        "total_tested": _stats["total"]
+    })
 
 @app.route("/api/diagnose", methods=["POST"])
 def diagnose():

@@ -1,0 +1,21 @@
+<view class="container">
+  <text class="page-title">你的风险海报</text>
+  <text class="page-desc">保存后分享到朋友圈或群</text>
+
+  <!-- 海报预览 -->
+  <view class="poster-wrapper">
+    <canvas
+      type="2d"
+      id="posterCanvas"
+      class="poster-canvas"
+    ></canvas>
+  </view>
+
+  <!-- 操作 -->
+  <view class="actions" wx:if="{{posterReady}}">
+    <button class="btn-primary" bindtap="savePoster" disabled="{{saving}}">
+      {{saving ? '保存中...' : '保存到相册'}}
+    </button>
+    <button class="btn-secondary" open-type="share">转发给同行</button>
+  </view>
+</view>

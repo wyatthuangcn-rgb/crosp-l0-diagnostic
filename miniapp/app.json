@@ -1,0 +1,16 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/diagnose/diagnose",
+    "pages/result/result",
+    "pages/share/share",
+    "pages/about/about"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#1A1A2E",
+    "navigationBarTitleText": "见微风险",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#1A1A2E"
+  },
+  "style": "v2"
+}

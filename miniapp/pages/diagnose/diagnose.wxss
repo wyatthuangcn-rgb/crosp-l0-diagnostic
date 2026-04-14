@@ -1,0 +1,88 @@
+.container {
+  padding: 32rpx;
+  min-height: 100vh;
+}
+
+.group-header {
+  text-align: center;
+  margin: 40rpx 0 32rpx;
+}
+
+.group-step {
+  display: block;
+  font-size: 24rpx;
+  color: #E8A838;
+  margin-bottom: 12rpx;
+}
+
+.group-title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #ECF0F1;
+  margin-bottom: 8rpx;
+}
+
+.group-desc {
+  display: block;
+  font-size: 26rpx;
+  color: rgba(236,240,241,0.5);
+}
+
+.questions {
+  margin-top: 24rpx;
+}
+
+.question-item {
+  margin-bottom: 48rpx;
+}
+
+.question-text {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #ECF0F1;
+  margin-bottom: 20rpx;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.option {
+  background: rgba(255,255,255,0.08);
+  border: 2rpx solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  padding: 16rpx 28rpx;
+  font-size: 26rpx;
+  color: rgba(236,240,241,0.7);
+  transition: all 0.2s;
+}
+
+.option.selected {
+  background: rgba(232,168,56,0.15);
+  border-color: #E8A838;
+  color: #E8A838;
+}
+
+.nav-buttons {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 24rpx 32rpx;
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #1A1A2E 20%);
+  display: flex;
+  gap: 16rpx;
+}
+
+.nav-buttons .btn-secondary {
+  flex: 0 0 30%;
+}
+
+.nav-buttons .btn-primary {
+  flex: 1;
+}

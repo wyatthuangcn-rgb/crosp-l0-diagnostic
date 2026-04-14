@@ -1,0 +1,70 @@
+page {
+  background-color: #1A1A2E;
+  color: #ECF0F1;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  font-size: 28rpx;
+  min-height: 100vh;
+}
+
+/* 通用卡片 */
+.card {
+  background: #F8F9FA;
+  border-radius: 16px;
+  padding: 32rpx;
+  margin: 24rpx 32rpx;
+  color: #2C3E50;
+}
+
+/* CTA 按钮 */
+.btn-primary {
+  background: #E8A838;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 24rpx 0;
+  font-size: 32rpx;
+  font-weight: 600;
+  text-align: center;
+  width: 100%;
+}
+
+.btn-primary::after {
+  border: none;
+}
+
+/* 次要按钮 */
+.btn-secondary {
+  background: transparent;
+  color: #E8A838;
+  border: 2rpx solid #E8A838;
+  border-radius: 12px;
+  padding: 22rpx 0;
+  font-size: 28rpx;
+  text-align: center;
+  width: 100%;
+}
+
+.btn-secondary::after {
+  border: none;
+}
+
+/* 风险等级颜色 */
+.risk-low { color: #27AE60; }
+.risk-medium { color: #F39C12; }
+.risk-high { color: #E8A838; }
+.risk-critical { color: #E74C3C; }
+
+/* 进度条 */
+.progress-bar {
+  height: 6rpx;
+  background: rgba(255,255,255,0.15);
+  border-radius: 3rpx;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #E8A838;
+  border-radius: 3rpx;
+  transition: width 0.3s ease;
+}
