@@ -17,6 +17,10 @@ if not os.path.isdir(STATIC_DIR):
 app = Flask(__name__, static_folder=STATIC_DIR)
 CORS(app)
 
+@app.errorhandler(405)
+def method_not_allowed(e):
+    return jsonify({"error": "method_not_allowed", "path": request.path, "method": request.method}), 405
+
 # ── 微信小程序配置 ──
 WX_APPID = os.environ.get("WX_APPID", "wx_your_appid_here")
 WX_SECRET = os.environ.get("WX_SECRET", "wx_your_secret_here")
@@ -218,7 +222,7 @@ def save_to_feishu(answers, discoveries, contact=None, diagnosis_id=None, invite
     return resp.json()
 
 # ── API ──
-@app.route("/")
+@app.route("/", methods=["GET"])
 def index():
     try:
         # 优先用文件系统
