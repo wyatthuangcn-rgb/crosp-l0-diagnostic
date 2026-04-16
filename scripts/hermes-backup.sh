@@ -8,6 +8,13 @@ BACKUP_DIR="$HOME/.hermes-backup"
 HERMES="$HOME/.hermes"
 TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
 
+# 从 gitignored 文件读取 token
+TOKEN_FILE="$HERMES/workspace/crosp/l0-app/scripts/.backup-token"
+TOKEN=$(cat "$TOKEN_FILE" 2>/dev/null | tr -d '\n')
+if [ -n "$TOKEN" ]; then
+    cd "$BACKUP_DIR" && git remote set-url origin "https://wyatthuangcn-rgb:${TOKEN}@github.com/wyatthuangcn-rgb/hermes-backup.git" 2>/dev/null
+fi
+
 echo "[$TIMESTAMP] 开始备份 Hermes 配置..."
 
 # 确保备份目录是 git repo
