@@ -3,3 +3,4 @@ __pycache__/
 venv/
 .env
 *.log
+knowledge-base/运维/凭据.md
